@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikacja Transportowa</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            display: flex;
+            height: 100vh;
+            background: #f5f5f5;
+        }
+
+        /* LEFT MENU */
+        .sidebar {
+            width: 240px;
+            background: #1d1f21;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px 0;
+        }
+
+        .menu, .menu-bottom {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .menu a, .menu-bottom a {
+            padding: 12px 20px;
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+        }
+
+        .menu a:hover, .menu-bottom a:hover {
+            background: #333;
+        }
+
+        /* Disable option easily */
+        .disabled {
+            display: none;
+        }
+
+        /* RIGHT CONTENT */
+        .content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        input {
+            padding: 8px;
+            font-size: 16px;
+            width: 250px;
+        }
+
+        .filters {
+            margin-top: 40px;
+        }
+
+        select {
+            width: 300px;
+            padding: 8px;
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+
+        .connections {
+            margin-top: 40px;
+        }
+
+        .connection-box {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+        }
+
+        .line-list {
+    width: 200px;
+    background: #f0f0f0;
+    padding: 10px;
+    border-right: 1px solid #ccc;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.line-list ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.line-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.line-btn {
+    flex: 1;
+    padding: 6px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: white;
+    cursor: pointer;
+}
+
+.remove-line {
+    background: red;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    padding: 4px 8px;
+    margin-left: 4px;
+}
+
+.remove-line:hover {
+    background: darkred;
+}
+
+.add-line-container {
+    display: flex;
+    margin-top: 10px;
+    gap: 4px;
+}
+
+.add-line-container input {
+    flex: 1;
+    padding: 4px;
+    box-sizing: border-box;
+}
+
+.add-line-container button {
+    padding: 4px 8px;
+    cursor: pointer;
+}
+
+
+        /* Pasek wariantów */
+        .route-variants {
+            padding: 10px;
+            background: #f5f5f5;
+            border-bottom: 1px solid #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .variants-list {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            flex: 1;
+        }
+
+        .variants-list .variant,
+        .variants-list .add-variant {
+            padding: 6px 12px;
+            border: 1px solid #ccc;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .variants-list .variant.selected {
+            background: #4a8af4;
+            color: white;
+            border-color: #1f5fd0;
+        }
+
+        /* Nowe pola po prawej */
+        .variant-options {
+            margin-left: auto;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .variant-options input {
+            width: 80px;
+            padding: 4px;
+            text-align: center;
+        }
+
+        .variant-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .remove-variant {
+            background: red;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            padding: 4px 8px;
+            font-size: 14px;
+        }
+
+        .remove-variant:hover {
+            background: darkred;
+        }
+
+        /* Główne kolumny */
+        .planner-main {
+            display: flex;
+            flex-direction: row; /* już było, powoduje poziomo */
+            height: calc(100% - 60px);
+        }
+        .planist-container {
+            display: flex;
+            flex-direction: column; /* pionowo: pasek nad kolumnami */
+            height: 100%;
+            width: 100%;
+        }
+
+        .stops-column {
+            width: 200px;
+            background: #f0f0f0;
+            padding: 10px;
+            border-right: 1px solid #ccc;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .stops-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex: 1;
+        }
+
+        .stops-list li {
+            padding: 6px;
+            border-bottom: 1px solid #ccc;
+            cursor: grab;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            border-radius: 4px;
+            margin-bottom: 4px;
+        }
+
+        .stops-list li.dragging {
+            opacity: 0.5;
+        }
+
+        .stops-list button.remove-stop {
+            background: red;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            line-height: 18px;
+            text-align: center;
+            padding: 0;
+        }
+
+        #new-stop {
+            padding: 6px;
+            margin-top: 10px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        #new-stop {
+            padding: 6px;
+            margin-top: 10px;
+        }
+
+        .suggestions {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            background: white;
+            border: 1px solid #ccc;
+            max-height: 100px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .suggestions li {
+            padding: 6px;
+            cursor: pointer;
+        }
+
+        .suggestions li:hover {
+            background: #eee;
+        }
+
+        .hours-column {
+            flex: 1;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .buttons-top {
+            margin-bottom: 10px;
+        }
+
+        .buttons-top button {
+            margin-right: 10px;
+            padding: 6px 12px;
+            cursor: pointer;
+        }
+
+        .hours-table {
+            width: 100%;
+            border-collapse: collapse;
+            flex: 1;
+        }
+
+        .hours-table th,
+        .hours-table td {
+            border: 1px solid #ccc;
+            padding: 6px;
+            text-align: center;
+        }
+
+        .minutes span {
+            display: inline-block;
+            margin: 2px;
+            padding: 4px 6px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .minutes span.selected {
+            background: #4a8af4;
+            color: white;
+            border-color: #1f5fd0;
+        }
+
+        .delete-btn {
+            margin-top: 10px;
+            padding: 6px 12px;
+            background: red;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .delete-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Modal */
+        .modal {
+        display: none; /* domyślnie ukryty */
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0,0,0,0.4);
+        }
+
+        .modal-content {
+        background-color: #fefefe;
+        margin: 15% auto;
+        padding: 20px;
+        border: 1px solid #888;
+        width: 300px;
+        border-radius: 6px;
+        text-align: center;
+        }
+
+        .modal-content h3 {
+        margin-top: 0;
+        }
+
+        .close {
+        color: #aaa;
+        float: right;
+        font-size: 24px;
+        font-weight: bold;
+        cursor: pointer;
+        }
+
+        .close:hover {
+        color: black;
+        }
+
+        .modal input {
+        width: 80%;
+        padding: 4px;
+        margin-top: 4px;
+        }
+
+        .modal button {
+        margin-top: 10px;
+        padding: 6px 12px;
+        cursor: pointer;
+        }
+
+        .stops-panel {
+    padding: 10px;
+    background: #f0f0f0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.stops-panel ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.stop-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px;
+    background: white;
+    border-radius: 4px;
+}
+
+.stop-name {
+    flex: 1;
+    cursor: pointer;
+    padding: 4px;
+}
+
+.stop-controls {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.stop-controls input[type="text"] {
+    width: 120px;
+    padding: 4px;
+}
+
+/* styl przycisku usuń */
+.stop-controls button.remove-stop {
+    background: red;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    padding: 4px 8px;
+}
+.stop-controls button.remove-stop:hover {
+    background: darkred;
+}
+
+/* toggle button TRAM/BUS */
+.vehicle-toggle {
+    display: flex;
+    gap: 4px;
+}
+
+.vehicle-btn {
+    padding: 4px 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: #eee;
+    cursor: pointer;
+    user-select: none;
+}
+
+.vehicle-btn.active {
+    background: #4a8af4;
+    color: white;
+    border-color: #1f5fd0;
+}
+
+.add-stop-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+.add-stop-container input[type="text"] {
+    padding: 4px;
+    width: 120px;
+    box-sizing: border-box;
+}
+
+.add-stop-container button {
+    padding: 4px 8px;
+    cursor: pointer;
+}
+
+    </style>
+</head>
+
+<body>
+
+    <!-- LEFT SIDEBAR -->
+    <div class="sidebar">
+        <div class="menu">
+            <a href="planowanie.html" id="planowanie">Linie</a>
+            <a href="przystanki.html" id="przystanki">Przystanki</a>
+            <a href="planowanie-tymczasowe.html" id="przystanki">Linie tymczasowe</a>
+            <a href="komunikaty.html" id="komunikaty">Komunikaty</a>
+        </div>
+
+        <!-- Bottom menu -->
+        <div class="menu-bottom">
+            <a href="logowanie.html">Wyloguj się</a>
+        </div>
+    </div>
+
+    <div class="stops-panel">
+    <h3>Przystanki</h3>
+    <ul id="stops-list">
+        <li class="stop-item">
+            <span class="stop-name">Kromera</span>
+            <button class="edit-name">✎</button>
+            <div class="stop-controls">
+                <div class="vehicle-toggle">
+                    <button class="vehicle-btn tram">TRAM</button>
+                    <button class="vehicle-btn bus">BUS</button>
+                </div>
+                <input type="text" class="stop-location" placeholder="Lokalizacja">
+                <button class="remove-stop">×</button>
+            </div>
+        </li>
+        <li class="stop-item">
+            <span class="stop-name">Pl. Grunwaldzki</span>
+            <button class="edit-name">✎</button>
+            <div class="stop-controls">
+                <div class="vehicle-toggle">
+                    <button class="vehicle-btn tram">TRAM</button>
+                    <button class="vehicle-btn bus">BUS</button>
+                </div>
+                <input type="text" class="stop-location" placeholder="Lokalizacja">
+                <button class="remove-stop">×</button>
+            </div>
+        </li>
+    </ul>
+
+    <div class="add-stop-container">
+        <input type="text" id="new-stop-name" placeholder="Nazwa przystanku">
+        <div class="vehicle-toggle">
+            <button class="vehicle-btn tram">TRAM</button>
+            <button class="vehicle-btn bus">BUS</button>
+        </div>
+        <input type="text" id="new-stop-location" placeholder="Lokalizacja">
+        <button id="add-stop-btn">Dodaj przystanek</button>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+    const stopsList = document.getElementById("stops-list");
+    const addStopBtn = document.getElementById("add-stop-btn");
+
+    // funkcja dodająca obsługę edycji nazwy dla elementu li
+    function addEditNameListener(li){
+        const editBtn = li.querySelector(".edit-name");
+        const nameSpan = li.querySelector(".stop-name");
+
+        editBtn.addEventListener("click", () => {
+            const input = document.createElement("input");
+            input.type = "text";
+            input.value = nameSpan.textContent;
+            input.style.width = "100%";
+            nameSpan.replaceWith(input);
+            input.focus();
+
+            function save(){
+                nameSpan.textContent = input.value || nameSpan.textContent;
+                input.replaceWith(nameSpan);
+            }
+
+            input.addEventListener("blur", save);
+            input.addEventListener("keydown", e => { if(e.key === "Enter") save(); });
+        });
+    }
+
+    // funkcja tworząca nowy przystanek
+    function createStopItem(name, tramActive, busActive, location){
+        const li = document.createElement("li");
+        li.classList.add("stop-item");
+        li.innerHTML = `
+            <span class="stop-name">${name}</span>
+            <button class="edit-name">✎</button>
+            <div class="stop-controls">
+                <div class="vehicle-toggle">
+                    <button class="vehicle-btn tram">TRAM</button>
+                    <button class="vehicle-btn bus">BUS</button>
+                </div>
+                <input type="text" class="stop-location" placeholder="Lokalizacja">
+                <button class="remove-stop">×</button>
+            </div>
+        `;
+
+        const tramBtn = li.querySelector(".vehicle-btn.tram");
+        const busBtn = li.querySelector(".vehicle-btn.bus");
+        const locationInput = li.querySelector(".stop-location");
+
+        if(tramActive) tramBtn.classList.add("active");
+        if(busActive) busBtn.classList.add("active");
+        locationInput.value = location || "";
+
+        // toggle TRAM/BUS
+        tramBtn.addEventListener("click", () => tramBtn.classList.toggle("active"));
+        busBtn.addEventListener("click", () => busBtn.classList.toggle("active"));
+
+        // remove
+        li.querySelector(".remove-stop").addEventListener("click", () => li.remove());
+
+        // edycja nazwy
+        addEditNameListener(li);
+
+        return li;
+    }
+
+    // dodaj obsługę dla istniejących przystanków
+    document.querySelectorAll(".stop-item").forEach(li => {
+        // toggle TRAM/BUS
+        li.querySelectorAll(".vehicle-btn").forEach(btn => {
+            btn.addEventListener("click", () => btn.classList.toggle("active"));
+        });
+        // remove
+        li.querySelector(".remove-stop").addEventListener("click", () => li.remove());
+        // edycja nazwy
+        addEditNameListener(li);
+    });
+
+    // dodawanie nowego przystanku
+    addStopBtn.addEventListener("click", () => {
+        const name = document.getElementById("new-stop-name").value.trim();
+        if(!name) return;
+
+        const tramActive = document.querySelector(".add-stop-container .tram.active")?.classList.contains("active") || false;
+        const busActive = document.querySelector(".add-stop-container .bus.active")?.classList.contains("active") || false;
+        const location = document.getElementById("new-stop-location").value.trim();
+
+        const newStop = createStopItem(name, tramActive, busActive, location);
+        stopsList.appendChild(newStop);
+
+        // reset formularza
+        document.getElementById("new-stop-name").value = "";
+        document.getElementById("new-stop-location").value = "";
+        document.querySelectorAll(".add-stop-container .vehicle-btn").forEach(b => b.classList.remove("active"));
+    });
+
+    // toggle dla przycisków w add-stop-container
+    document.querySelectorAll(".add-stop-container .vehicle-btn").forEach(btn => {
+        btn.addEventListener("click", () => btn.classList.toggle("active"));
+    });
+
+});
+</script>
+
+
+
+</body>
+</html>

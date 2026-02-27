@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikacja Transportowa</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            display: flex;
+            height: 100vh;
+            background: #f5f5f5;
+        }
+
+        /* LEFT MENU */
+        .sidebar {
+            width: 240px;
+            background: #1d1f21;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px 0;
+        }
+
+        .menu, .menu-bottom {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .menu a, .menu-bottom a {
+            padding: 12px 20px;
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+        }
+
+        .menu a:hover, .menu-bottom a:hover {
+            background: #333;
+        }
+
+        /* Disable option easily */
+        .disabled {
+            display: none;
+        }
+
+        /* RIGHT CONTENT */
+        .content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        input {
+            padding: 8px;
+            font-size: 16px;
+            width: 250px;
+        }
+
+        .filters {
+            margin-top: 40px;
+        }
+
+        select {
+            width: 300px;
+            padding: 8px;
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+
+        .connections {
+            margin-top: 40px;
+        }
+
+        .connection-box {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+        }
+
+        .admin-panel {
+            padding: 10px;
+            background: #f0f0f0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        #employees-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        #employees-table th, #employees-table td {
+            border: 1px solid #ccc;
+            padding: 6px 10px;
+            text-align: left;
+        }
+
+        #employees-table th {
+            background: #e0e0e0;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        button.remove-employee {
+            background: red;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+        }
+
+        button.remove-employee:hover {
+            background: darkred;
+        }
+
+        button.edit-role {
+            background: #4a8af4;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+        }
+
+        button.edit-role:hover {
+            background: #1f5fd0;
+        }
+
+        .add-employee {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .add-employee input, .add-employee select {
+            padding: 4px;
+        }
+
+        .fleet-panel {
+    padding: 10px;
+    background: #f0f0f0;
+}
+
+.add-vehicle-button {
+    background: #4a8af4;
+    border: none;
+    padding: 6px 12px;
+    color: white;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-bottom: 10px;
+}
+.add-vehicle-button:hover { background: #1f5fd0; }
+
+#fleet-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+#fleet-table th, #fleet-table td {
+    border: 1px solid #bbb;
+    padding: 6px 8px;
+}
+#fleet-table th {
+    background: #e4e4e4;
+}
+
+button.remove-vehicle {
+    background: red;
+    border: none;
+    color: white;
+    border-radius: 4px;
+    padding: 4px 8px;
+    cursor: pointer;
+}
+button.remove-vehicle:hover {
+    background: darkred;
+}
+
+/* POPUP */
+.popup {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.popup.hidden { display: none; }
+
+.popup-content {
+    background: white;
+    padding: 20px;
+    border-radius: 6px;
+    width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.popup-buttons {
+    margin-top: 10px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+.cancel {
+    background: #aaa;
+}
+
+
+
+    </style>
+</head>
+
+<body>
+
+    <!-- LEFT SIDEBAR -->
+    <div class="sidebar">
+        <div class="menu">
+            <a href="tabor.html" id="planowanie">Linie</a>
+            <a href="tabor.html" id="przystanki">Przystanki</a>
+            <a href="tabor.html" id="przystanki">Linie tymczasowe</a>
+            <a href="tabor.html" id="przystanki">Komunikaty</a>
+            <a href="tabor.html" id="dyspozycja">Dyspozycja</a>
+            <a href="administracja.html" id="administracja">Administracja</a>
+            <a href="tabor.html" id="tabor">Tabor</a>
+        </div>
+
+        <!-- Bottom menu -->
+        <div class="menu-bottom">
+            <a href="logowanie.html">Wyloguj się</a>
+        </div>
+    </div>
+
+    <!-- RIGHT CONTENT -->
+   <div class="fleet-panel">
+        <h3>Tabor</h3>
+
+        <button id="add-vehicle-btn" class="add-vehicle-button">Dodaj pojazd +</button>
+
+        <table id="fleet-table">
+            <thead>
+                <tr>
+                    <th>Nr taborowy</th>
+                    <th>Typ</th>
+                    <th>Model</th>
+                    <th>Silnik</th>
+                    <th>Pojemność</th>
+                    <th>Człony</th>
+                    <th>Low-floor</th>
+                    <th>Klima</th>
+                    <th>USB</th>
+                    <th>Biletomat</th>
+                    <th>Usuń</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Przykładowe -->
+                <tr>
+                    <td>2501</td>
+                    <td>TRAM</td>
+                    <td>Skoda 16T</td>
+                    <td>ELECTRIC</td>
+                    <td>220</td>
+                    <td>3</td>
+                    <td>TAK</td>
+                    <td>TAK</td>
+                    <td>TAK</td>
+                    <td>CONTACTLESS</td>
+                    <td><button class="remove-vehicle">×</button></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- POPUP -->
+    <div id="vehicle-popup" class="popup hidden">
+        <div class="popup-content">
+            <h3>Dodaj pojazd</h3>
+
+            <label>Numer taborowy:</label>
+            <input id="v-number" type="text">
+
+            <label>Typ pojazdu:</label>
+            <select id="v-type">
+                <option>TRAM</option>
+                <option>BUS</option>
+            </select>
+
+            <label>Model:</label>
+            <input id="v-model" type="text">
+
+            <label>Silnik:</label>
+            <select id="v-engine">
+                <option>DIESEL</option>
+                <option>HYBRID</option>
+                <option>ELECTRIC</option>
+                <option>LNG</option>
+                <option>HYDROGEN</option>
+            </select>
+
+            <label>Pojemność pasażerska:</label>
+            <input id="v-capacity" type="number" min="1">
+
+            <label>Liczba członów:</label>
+            <input id="v-sections" type="number" min="1">
+
+            <label>Niskopodłogowy:</label>
+            <select id="v-lowfloor">
+                <option>TAK</option>
+                <option>NIE</option>
+            </select>
+
+            <label>Klimatyzacja:</label>
+            <select id="v-ac">
+                <option>TAK</option>
+                <option>NIE</option>
+            </select>
+
+            <label>USB:</label>
+            <select id="v-usb">
+                <option>TAK</option>
+                <option>NIE</option>
+            </select>
+
+            <label>Automat biletowy:</label>
+            <select id="v-ticket">
+                <option>CASH</option>
+                <option>CONTACTLESS</option>
+                <option>BOTH</option>
+                <option>NONE</option>
+            </select>
+
+            <div class="popup-buttons">
+                <button id="confirm-add-vehicle">Dodaj</button>
+                <button id="cancel-add-vehicle" class="cancel">Anuluj</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+
+            const tableBody = document.querySelector("#fleet-table tbody");
+            const popup = document.getElementById("vehicle-popup");
+
+            const addBtn = document.getElementById("add-vehicle-btn");
+            const confirmBtn = document.getElementById("confirm-add-vehicle");
+            const cancelBtn = document.getElementById("cancel-add-vehicle");
+
+            const fields = {
+                number: document.getElementById("v-number"),
+                type: document.getElementById("v-type"),
+                model: document.getElementById("v-model"),
+                engine: document.getElementById("v-engine"),
+                capacity: document.getElementById("v-capacity"),
+                sections: document.getElementById("v-sections"),
+                lowfloor: document.getElementById("v-lowfloor"),
+                ac: document.getElementById("v-ac"),
+                usb: document.getElementById("v-usb"),
+                ticket: document.getElementById("v-ticket")
+            };
+
+            function openPopup(){
+                popup.classList.remove("hidden");
+                Object.values(fields).forEach(f => f.value = "");
+            }
+
+            function closePopup(){
+                popup.classList.add("hidden");
+            }
+
+            addBtn.addEventListener("click", openPopup);
+            cancelBtn.addEventListener("click", closePopup);
+
+            confirmBtn.addEventListener("click", () => {
+                if (!fields.number.value.trim()) return;
+
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${fields.number.value}</td>
+                    <td>${fields.type.value}</td>
+                    <td>${fields.model.value}</td>
+                    <td>${fields.engine.value}</td>
+                    <td>${fields.capacity.value}</td>
+                    <td>${fields.sections.value}</td>
+                    <td>${fields.lowfloor.value}</td>
+                    <td>${fields.ac.value}</td>
+                    <td>${fields.usb.value}</td>
+                    <td>${fields.ticket.value}</td>
+                    <td><button class="remove-vehicle">×</button></td>
+                `;
+
+                tr.querySelector(".remove-vehicle").addEventListener("click", () => tr.remove());
+
+                tableBody.appendChild(tr);
+
+                closePopup();
+            });
+
+            document.querySelectorAll(".remove-vehicle").forEach(btn => {
+                btn.addEventListener("click", () => btn.closest("tr").remove());
+            });
+
+        });
+    </script>
+
+
+</body>
+</html>

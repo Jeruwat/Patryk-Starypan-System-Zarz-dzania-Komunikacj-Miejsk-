@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikacja Transportowa</title>
+    <style>
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            display: flex;
+            height: 100vh;
+            background: #f5f5f5;
+        }
+
+        /* LEFT MENU */
+        .sidebar {
+            width: 240px;
+            background: #1d1f21;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px 0;
+        }
+
+        .menu, .menu-bottom {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .menu a, .menu-bottom a {
+            padding: 12px 20px;
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+        }
+
+        .menu a:hover, .menu-bottom a:hover {
+            background: #333;
+        }
+
+        /* Disable option easily */
+        .disabled {
+            display: none;
+        }
+
+        /* RIGHT CONTENT */
+        .content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        input {
+            padding: 8px;
+            font-size: 16px;
+            width: 250px;
+        }
+
+        .filters {
+            margin-top: 40px;
+        }
+
+        select {
+            width: 300px;
+            padding: 8px;
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+
+        .connections {
+            margin-top: 40px;
+        }
+
+        .connection-box {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+        }
+
+        .line-list {
+    background: #f5f5f5;
+    padding: 12px 18px;
+    border-radius: 8px;
+    max-width: 320px;   /* <<< ZMNIEJSZONE Z ~600 */
+    width: 100%;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.line-list h3 {
+    margin-bottom: 10px;
+    font-size: 18px;
+    text-align: center;
+}
+
+#line-items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.line-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ffffff;
+    padding: 6px 10px;
+    margin-bottom: 6px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+}
+
+.line-item {
+    cursor: pointer;
+}
+
+.line-item.selected {
+    background: #cfe8ff;
+    border-color: #5aa9ff;
+}
+
+.line-btn {
+    background: #e7e7e7;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    min-width: 60px;
+}
+
+.line-type-tag {
+    font-size: 12px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #dedede;
+    margin-left: 8px;
+}
+
+.remove-line {
+    background: #ff4b4b;
+    border: none;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.add-line-container {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+#new-line,
+#line-type {
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid #aaa;
+}
+
+#add-line-btn {
+    padding: 7px 10px;
+    border: none;
+    border-radius: 6px;
+    background: #4CAF50;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+
+
+
+        /* Pasek wariantów */
+        .route-variants {
+            padding: 10px;
+            background: #f5f5f5;
+            border-bottom: 1px solid #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .variants-list {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            flex: 1;
+        }
+
+        .variants-list .variant,
+        .variants-list .add-variant {
+            padding: 6px 12px;
+            border: 1px solid #ccc;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .variants-list .variant.selected {
+            background: #4a8af4;
+            color: white;
+            border-color: #1f5fd0;
+        }
+
+        /* Nowe pola po prawej */
+        .variant-options {
+            margin-left: auto;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .variant-options input {
+            width: 80px;
+            padding: 4px;
+            text-align: center;
+        }
+
+        .variant-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .remove-variant {
+            background: red;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            padding: 4px 8px;
+            font-size: 14px;
+        }
+
+        .remove-variant:hover {
+            background: darkred;
+        }
+
+        /* Główne kolumny */
+        .planner-main {
+            display: flex;
+            flex-direction: row; /* już było, powoduje poziomo */
+            height: calc(100% - 20px);
+        }
+        .planist-container {
+            display: flex;
+            flex-direction: column; /* pionowo: pasek nad kolumnami */
+            height: 100%;
+            width: 100%;
+        }
+
+        .stops-column {
+            width: 200px;
+            background: #f0f0f0;
+            padding: 10px;
+            border-right: 1px solid #ccc;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .stops-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex: 1;
+        }
+
+        .stops-list li {
+            padding: 6px;
+            border-bottom: 1px solid #ccc;
+            cursor: grab;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            border-radius: 4px;
+            margin-bottom: 4px;
+        }
+
+        .stops-list li.dragging {
+            opacity: 0.5;
+        }
+
+        .stops-list button.remove-stop {
+            background: red;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            line-height: 18px;
+            text-align: center;
+            padding: 0;
+        }
+
+        /* ---- inputy w liście przystanków ---- */
+        .stops-column input.travel-time {
+            width: 60px;          /* szerokość zgodna z JS */
+            margin-left: 8px;     /* odstęp od nazwy przystanku */
+            padding: 4px 6px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        /* ---- input do dodawania nowego przystanku ---- */
+        .stops-column input#new-stop {
+            width: calc(100% - 10px);
+            padding: 6px 8px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        #new-stop {
+            padding: 6px;
+            margin-top: 10px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        #new-stop {
+            padding: 6px;
+            margin-top: 10px;
+        }
+
+        .suggestions {
+            position: absolute;
+            width: calc(100% - 10px);
+            max-height: 150px;
+            overflow-y: auto;
+            background: #fff;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-top: 2px;
+            padding: 0;
+            list-style: none;
+            z-index: 100;
+        }
+
+        .suggestions li {
+            padding: 6px 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .suggestions li:hover {
+            background: #e0e0e0;
+        }
+
+        .hours-column {
+            flex: 1;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .buttons-top {
+            margin-bottom: 10px;
+        }
+
+        .buttons-top button {
+            margin-right: 10px;
+            padding: 6px 12px;
+            cursor: pointer;
+        }
+
+        .hours-table {
+            width: 100%;
+            border-collapse: collapse;
+            flex: 1;
+        }
+
+        .hours-table th,
+        .hours-table td {
+            border: 1px solid #ccc;
+            padding: 6px;
+            text-align: center;
+        }
+
+        .minutes span {
+            display: inline-block;
+            margin: 2px;
+            padding: 4px 6px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .minutes span.selected {
+            background: #4a8af4;
+            color: white;
+            border-color: #1f5fd0;
+        }
+
+        .delete-btn {
+            margin-top: 10px;
+            padding: 6px 12px;
+            background: red;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .delete-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Modal */
+        .modal {
+        display: none; /* domyślnie ukryty */
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0,0,0,0.4);
+        }
+
+        .modal-content {
+        background-color: #fefefe;
+        margin: 15% auto;
+        padding: 20px;
+        border: 1px solid #888;
+        width: 300px;
+        border-radius: 6px;
+        text-align: center;
+        }
+
+        .modal-content h3 {
+        margin-top: 0;
+        }
+
+        .close {
+        color: #aaa;
+        float: right;
+        font-size: 24px;
+        font-weight: bold;
+        cursor: pointer;
+        }
+
+        .close:hover {
+        color: black;
+        }
+
+        .modal input {
+        width: 80%;
+        padding: 4px;
+        margin-top: 4px;
+        }
+
+        .modal button {
+        margin-top: 10px;
+        padding: 6px 12px;
+        cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LEFT SIDEBAR -->
+    <div class="sidebar">
+        <div class="menu">
+            <a href="planowanie.html" id="planowanie">Linie</a>
+            <a href="przystanki.html" id="przystanki">Przystanki</a>
+            <a href="planowanie-tymczasowe.html" id="przystanki">Linie tymczasowe</a>
+            <a href="komunikaty.html" id="komunikaty">Komunikaty</a>
+        </div>
+
+        <!-- Bottom menu -->
+        <div class="menu-bottom">
+            <a href="logowanie.html">Wyloguj się</a>
+        </div>
+    </div>
+
+     <!-- DRUGI LEWY PANEL: WYBÓR LINII -->
+    <!-- LEWY PANEL: LISTA LINI + EDYCJA TYMCZASOWA -->
+<div class="line-list">
+  <h3>Linie</h3>
+  <ul id="line-items">
+    <li class="line-item" data-type="BUS" data-variant="Kromera->Grunwaldzki" data-date-from="2025-12-12" data-date-to="2025-12-15">
+      <span class="line-type">[BUS]</span>
+      <span class="line-number">102</span>
+      <span class="line-variant">Kromera->Grunwaldzki</span>
+      <span class="line-date">12-12 → 15-12</span>
+      <button class="remove-line">×</button>
+    </li>
+    <li class="line-item" data-type="TRAM" data-variant="Kromera->Pl.Grunwaldzki" data-date-from="2025-12-10" data-date-to="2025-12-20">
+      <span class="line-type">[TRAM]</span>
+      <span class="line-number">T3</span>
+      <span class="line-variant">Kromera->Pl.Grunwaldzki</span>
+      <span class="line-date">10-12 → 20-12</span>
+      <button class="remove-line">×</button>
+    </li>
+  </ul>
+
+  <button id="edit-temp-route-btn">Edytuj tymczasowo wariant trasy</button>
+
+  <div id="temp-route-form" style="display:none; margin-top:10px; padding:10px; background:#fff; border-radius:6px; box-shadow:0 2px 5px rgba(0,0,0,0.1);">
+    <label>
+      Linia:
+      <select id="temp-line-select">
+        <option value="102">102 [BUS]</option>
+        <option value="105">105 [BUS]</option>
+        <option value="T3">T3 [TRAM]</option>
+      </select>
+    </label>
+    <br><br>
+    <label>
+      Wariant:
+      <select id="temp-variant-select">
+        <option value="Kromera->Grunwaldzki">Kromera->Grunwaldzki</option>
+        <option value="Kromera->Grunwaldzki (przez Wrocławska)">Kromera->Grunwaldzki (przez Wrocławska)</option>
+      </select>
+    </label>
+    <br><br>
+    <label>
+      Od: <input type="date" id="temp-date-from">
+    </label>
+    <br><br>
+    <label>
+      Do: <input type="date" id="temp-date-to">
+    </label>
+    <br><br>
+    <button id="save-temp-route">Zapisz</button>
+  </div>
+</div>
+
+<!-- PRAWA KOLUMNA: EDYCJA PRZYSTANKÓW I KURSÓW -->
+<div class="planist-container">
+  <div class="planner-main">
+    <div class="stops-column">
+        <h3>Lista przystanków:</h3>
+    <ul class="stops-list" id="stops-list">
+        <li draggable="true">Kromera <input class="travel-time" type="number" placeholder="min"> <button class="remove-stop">×</button></li>
+        <li draggable="true">Wrocławska <input class="travel-time" type="number" placeholder="min"> <button class="remove-stop">×</button></li>
+        <li draggable="true">Pl. Grunwaldzki <input class="travel-time" type="number" placeholder="min"> <button class="remove-stop">×</button></li>
+    </ul>
+    <input type="text" id="new-stop" placeholder="Dodaj przystanek">
+    <ul id="suggestions" class="suggestions"></ul>
+</div>
+
+    <div class="hours-column">
+            <h3>Kursy:</h3>
+        <div class="buttons-top">
+            <button id="add-course">Dodaj kurs</button>
+            <button id="add-courses-bulk">Dodaj kursy masowo</button>
+        </div>
+
+        <table class="hours-table">
+            <thead>
+                <tr>
+                    <th>Godzina</th>
+                    <th>Minuty</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>05</td>
+                    <td class="minutes">
+                        <span class="minute">00</span>
+                        <span class="minute">15</span>
+                        <span class="minute">30</span>
+                        <span class="minute">45</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td>06</td>
+                    <td class="minutes">
+                        <span class="minute">00</span>
+                        <span class="minute">10</span>
+                        <span class="minute">20</span>
+                        <span class="minute">30</span>
+                        <span class="minute">40</span>
+                        <span class="minute">50</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td>07</td>
+                    <td class="minutes">
+                        <span class="minute">05</span>
+                        <span class="minute">15</span>
+                        <span class="minute">25</span>
+                        <span class="minute">35</span>
+                        <span class="minute">45</span>
+                        <span class="minute">55</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <button id="delete-course" class="delete-btn">Usuń wybrany kurs</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Dodaj Kurs -->
+<div id="add-course-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <h3>Dodaj kurs</h3>
+    <label>Godzina: <input type="number" id="course-hour" min="0" max="23"></label><br><br>
+    <label>Minuta: <input type="number" id="course-minute" min="0" max="59"></label><br><br>
+    <button id="save-course">Zapisz</button>
+  </div>
+</div>
+
+<!-- Modal Dodaj Kursy Masowo -->
+<div id="add-courses-bulk-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <h3>Dodaj kursy masowo</h3>
+    <label>Pierwszy odjazd: <input type="time" id="bulk-start"></label><br><br>
+    <label>Ostatni odjazd: <input type="time" id="bulk-end"></label><br><br>
+    <label>Odstęp między kursami (min): <input type="number" id="bulk-interval" min="1"></label><br><br>
+    <button id="save-bulk">Zapisz</button>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const editBtn = document.getElementById("edit-temp-route-btn");
+  const form = document.getElementById("temp-route-form");
+  const saveBtn = document.getElementById("save-temp-route");
+  const lineSelect = document.getElementById("temp-line-select");
+  const variantSelect = document.getElementById("temp-variant-select");
+  const dateFrom = document.getElementById("temp-date-from");
+  const dateTo = document.getElementById("temp-date-to");
+
+  editBtn.addEventListener("click", () => {
+    form.style.display = form.style.display === "none" ? "block" : "none";
+  });
+
+  saveBtn.addEventListener("click", () => {
+    const selectedLine = lineSelect.value;
+    const selectedVariant = variantSelect.value;
+    const from = dateFrom.value;
+    const to = dateTo.value;
+
+    const lineItems = document.querySelectorAll("#line-items .line-item");
+    const li = Array.from(lineItems).find(i => i.querySelector(".line-number").textContent === selectedLine);
+    if(li){
+      li.querySelector(".line-variant").textContent = selectedVariant;
+      li.querySelector(".line-date").textContent = from + " → " + to;
+    }
+
+    form.style.display = "none";
+  });
+
+  // usuwanie linii
+  document.querySelectorAll(".remove-line").forEach(btn => {
+    btn.addEventListener("click", e => e.target.parentElement.remove());
+  });
+});
+</script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+    /* ===========================================================
+       DRAG & DROP + CZASY PRZEJAZDU
+    =========================================================== */
+
+    const stopsList = document.getElementById("stops-list");
+    let draggedItem = null;
+
+    stopsList.addEventListener("dragstart", e => {
+        draggedItem = e.target;
+        e.target.classList.add("dragging");
+    });
+
+    stopsList.addEventListener("dragend", e => {
+        e.target.classList.remove("dragging");
+        draggedItem = null;
+    });
+
+    stopsList.addEventListener("dragover", e => {
+        e.preventDefault();
+        const after = getDragAfterElement(stopsList, e.clientY);
+        if (!after) stopsList.appendChild(draggedItem);
+        else stopsList.insertBefore(draggedItem, after);
+    });
+
+    function getDragAfterElement(container, y){
+        const items = [...container.querySelectorAll("li:not(.dragging)")];
+        return items.reduce((closest, child) => {
+            const box = child.getBoundingClientRect();
+            const offset = y - box.top - box.height/2;
+            if(offset < 0 && offset > closest.offset){
+                return { offset, element: child };
+            }
+            return closest;
+        }, { offset: -Infinity }).element;
+    }
+
+    stopsList.addEventListener("click", e => {
+        if(e.target.classList.contains("remove-stop")){
+            e.target.parentElement.remove();
+        }
+    });
+
+    const stopsInput = document.getElementById("new-stop");
+    const suggestionsList = document.getElementById("suggestions");
+
+    const exampleStops = [
+      "Kromera","Wrocławska","Pl. Grunwaldzki","Pl. Bema","Dworzec Główny",
+      "Sępolno","Nowowiejska","Piastowska","Hallera","Hubska","Tramwajowa",
+      "Plac Solidarności","Park Południowy","Most Grunwaldzki","Borowska",
+      "Świdnicka","Kazimierza Wielkiego","Ratusz","Oławska","Kościuszki",
+      "Sienkiewicza","Legnicka","Gaj","Biskupin","Górczyn","Pilczyce",
+      "Krzyki","Psie Pole","Wojszyce","Muchobór Wielki","Muchobór Mały",
+      "Leśnica","Żerniki","Fabryczna","Centrum","Pl. Jana Pawła II",
+      "Politechnika","Zoo","Stadion Wrocław","Hala Orbita"
+    ];
+
+    stopsInput.addEventListener("input", () => {
+        const v = stopsInput.value.toLowerCase();
+        suggestionsList.innerHTML = "";
+
+        if(!v){
+            suggestionsList.style.display = "none";
+            return;
+        }
+
+        const filtered = exampleStops.filter(s => s.toLowerCase().includes(v));
+
+        filtered.forEach(s => {
+            const li = document.createElement("li");
+            li.textContent = s;
+            li.addEventListener("click", () => {
+                addStop(s);
+                stopsInput.value = "";
+                suggestionsList.style.display = "none";
+            });
+            suggestionsList.appendChild(li);
+        });
+
+        suggestionsList.style.display = filtered.length ? "block" : "none";
+    });
+
+    stopsInput.addEventListener("keydown", e => {
+        if(e.key === "Enter" && stopsInput.value.trim() !== ""){
+            addStop(stopsInput.value.trim());
+            stopsInput.value = "";
+            suggestionsList.style.display = "none";
+        }
+    });
+
+    function addStop(name){
+        const li = document.createElement("li");
+        li.setAttribute("draggable","true");
+
+        li.innerHTML = `
+            ${name}
+            <input class="travel-time" type="number" min="0" placeholder="min"
+                   style="width:60px; margin-left:8px;">
+            <button class="remove-stop">×</button>
+        `;
+
+        stopsList.appendChild(li);
+    }
+
+
+
+    /* ===========================================================
+       OKNA MODALNE – DODAWANIE KURSÓW
+    =========================================================== */
+
+    const addCourseBtn = document.getElementById("add-course");
+    const addCourseModal = document.getElementById("add-course-modal");
+    const closeCourse = addCourseModal?.querySelector(".close");
+    const saveCourse = document.getElementById("save-course");
+
+    if(addCourseBtn){
+        addCourseBtn.addEventListener("click", () => addCourseModal.style.display = "block");
+        closeCourse.addEventListener("click", () => addCourseModal.style.display = "none");
+        saveCourse.addEventListener("click", () => addCourseModal.style.display = "none");
+    }
+
+    const addBulkBtn = document.getElementById("add-courses-bulk");
+    const addBulkModal = document.getElementById("add-courses-bulk-modal");
+    const closeBulk = addBulkModal?.querySelector(".close");
+    const saveBulk = document.getElementById("save-bulk");
+
+    if(addBulkBtn){
+        addBulkBtn.addEventListener("click", () => addBulkModal.style.display = "block");
+        closeBulk.addEventListener("click", () => addBulkModal.style.display = "none");
+        saveBulk.addEventListener("click", () => addBulkModal.style.display = "none");
+    }
+
+    window.addEventListener("click", function(e){
+        if(e.target == addCourseModal) addCourseModal.style.display = "none";
+        if(e.target == addBulkModal) addBulkModal.style.display = "none";
+    });
+
+
+
+    /* ===========================================================
+       WARIANTY – SELECT
+    =========================================================== */
+
+    const variantButtons = document.querySelectorAll(".variant");
+    variantButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+            variantButtons.forEach(b => b.classList.remove("selected"));
+            btn.classList.add("selected");
+        });
+    });
+
+
+
+    /* ===========================================================
+       GODZINY ODJAZDÓW – SELECTABLE
+    =========================================================== */
+
+    const minutesSpans = document.querySelectorAll(".hours-table .minute");
+    let selectedMinute = null;
+
+    minutesSpans.forEach(min => {
+        min.addEventListener("click", () => {
+            if(selectedMinute) selectedMinute.classList.remove("selected");
+            min.classList.add("selected");
+            selectedMinute = min;
+            document.getElementById("delete-course").disabled = false;
+        });
+    });
+
+    const deleteBtn = document.getElementById("delete-course");
+    if(deleteBtn){
+        deleteBtn.disabled = true;
+        deleteBtn.addEventListener("click", () => {
+            if(selectedMinute){
+                selectedMinute.classList.remove("selected");
+                selectedMinute = null;
+                deleteBtn.disabled = true;
+            }
+        });
+    }
+
+
+
+    /* ===========================================================
+       ZARZĄDZANIE LINIAMI (BUS/TRAM)
+    =========================================================== */
+
+    const linesList = document.getElementById("line-items");
+    const lineInput = document.getElementById("new-line");
+    const typeSelect = document.getElementById("new-line-type");
+    const addLineBtn = document.getElementById("add-line-btn");
+
+    function attachRemoveListeners(li) {
+        li.querySelector(".remove-line").addEventListener("click", () => li.remove());
+    }
+
+    document.querySelectorAll(".line-item").forEach(attachRemoveListeners);
+
+    if(addLineBtn){
+        addLineBtn.addEventListener("click", () => {
+            const name = lineInput.value.trim();
+            const type = typeSelect.value;
+
+            if (!name) return;
+
+            const li = document.createElement("li");
+            li.className = "line-item";
+            li.dataset.type = type;
+
+            li.innerHTML = `
+                <span class="line-type">[${type}]</span>
+                <button class="line-btn">${name}</button>
+                <button class="remove-line">×</button>
+            `;
+
+            attachRemoveListeners(li);
+            linesList.appendChild(li);
+
+            lineInput.value = "";
+        });
+    }
+
+    if(linesList){
+        linesList.addEventListener("click", e => {
+            const item = e.target.closest(".line-item");
+            if (!item) return;
+
+            if (e.target.classList.contains("remove-line")) return;
+            item.classList.toggle("selected");
+        });
+    }
+
+});
+</script>
+
+
+
+
+
+</body>
+</html>

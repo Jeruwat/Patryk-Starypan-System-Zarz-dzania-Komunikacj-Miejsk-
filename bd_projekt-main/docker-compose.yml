@@ -1,0 +1,48 @@
+services:
+  backend_db:
+    container_name: backend_db
+    image: postgres:latest
+    volumes:
+      - backend_db_volume:/var/lib/postgresql
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=backend
+    healthcheck:
+      test: [ "CMD-SHELL", "sh", "-c", "pg_isready" ]
+      interval: 5s
+      timeout: 60s
+      retries: 5
+      start_period: 80s
+
+  backend_api:
+    container_name: backend_api
+    build:
+      context: backend
+      dockerfile: Dockerfile
+    volumes:
+      - ./backend:/code
+    restart: on-failure
+    ports:
+      - "${BACKEND_PORT}:80"
+    depends_on:
+      backend_db:
+        condition: service_healthy
+    env_file:
+      - .env
+
+  frontend:
+    build: ./frontend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+    env_file:
+      - .env
+    depends_on:
+      - backend_api
+
+volumes:
+  backend_db_volume:
+    driver: local

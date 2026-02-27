@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planowanie kursów</title>
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    display: flex;
+    height: 100vh;
+    background: #f5f5f5;
+}
+
+/* LEFT MENU */
+.sidebar {
+    width: 240px;
+    background: #1d1f21;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20px 0;
+}
+.menu, .menu-bottom { display: flex; flex-direction: column; }
+.menu a, .menu-bottom a { padding: 12px 20px; color: white; text-decoration: none; font-size: 16px; }
+.menu a:hover, .menu-bottom a:hover { background: #333; }
+
+/* RIGHT CONTENT */
+.content {
+    flex: 1;
+    padding: 30px;
+    overflow-y: auto;
+
+    /* dodaj: */
+    display: flex;
+    flex-direction: column;
+    gap: 20px; /* odstępy między sekcjami */
+}
+
+.input-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 460px;
+}
+
+.input-row > div {
+    position: relative;
+    width: 100%;
+}
+
+.input-row input {
+    padding: 8px;
+    font-size: 16px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.buttons-row {
+    display: flex;
+    gap: 10px;
+}
+
+button {
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+#favorite-courses-box {
+    max-width: 460px;
+    margin-top: 15px;
+    border: 1px solid #ccc;
+    padding: 10px;
+    background: #f9f9f9;
+}
+
+#favorite-courses li {
+    cursor: pointer;
+    padding: 4px 6px;
+    border-bottom: 1px solid #ccc;
+}
+
+.suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: 100%;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #ccc;
+    background: white;
+    max-height: 180px;
+    overflow-y: auto;
+    z-index: 1000;
+    box-sizing: border-box;
+}
+.suggestions li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 6px;
+    cursor: pointer;
+}
+.suggestions li:hover { background: #f0f0f0; }
+
+.suggestions button {
+    background: transparent;
+    border: none;
+    color: grey;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.filters {
+    margin-top: 40px;
+}
+label {
+    font-weight: bold;
+}
+select {
+            width: 300px;
+            padding: 8px;
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="menu">
+        <a href="wyszukiwanie-trasy.html">Wyszukiwanie trasy</a>
+        <a href="wyszukiwanie-przystanku.html">Wyszukiwanie przystanku</a>
+    </div>
+    <div class="menu-bottom"><a href="logowanie.html">Wyloguj się</a></div>
+</div>
+
+<div class="content">
+    <!-- KOMUNIKATY -->
+    <div id="notifications" style="margin-bottom:20px; display:flex; flex-direction:row; gap:10px; max-width:600px;">
+        <div class="notification-box" style="background:#ffe6e6; padding:10px; border-left:5px solid red; border-radius:4px;">
+            <strong>Komunikat:</strong> Opóźnienia na linii 145<br>
+            <em>Od: 2025-12-12, Do: 2025-12-13</em><br>
+            <p>Ze względu na prace drogowe na ulicy Kromera, linia 145 kursuje z opóźnieniem do 15 minut.</p>
+            <p>Affected lines: 145, 111</p>
+        </div>
+
+        <div class="notification-box" style="background:#e6f0ff; padding:10px; border-left:5px solid blue; border-radius:4px;">
+            <strong>Komunikat:</strong> Modernizacja torowiska<br>
+            <em>Od: 2025-12-15, Do: 2025-12-20</em><br>
+            <p>Tramwaje linii T3 kursują skróconą trasą między Pl. Grunwaldzki a Hala Orbita.</p>
+            <p>Affected lines: T3</p>
+        </div>
+    </div>
+    <div class="input-row">
+        <div>
+            <label for="from">Z:</label>
+            <input type="text" id="from" placeholder="Przystanek początkowy">
+            <ul id="from-suggestions" class="suggestions"></ul>
+        </div>
+
+        <div>
+            <label for="to">Do:</label>
+            <input type="text" id="to" placeholder="Przystanek końcowy">
+            <ul id="to-suggestions" class="suggestions"></ul>
+        </div>
+
+        <div class="buttons-row">
+            <button id="save-course">Zapisz kurs</button>
+            <button>Szukaj</button>
+        </div>
+    </div>
+
+    <div id="favorite-courses-box">
+        <h4>Ulubione kursy:</h4>
+        <ul id="favorite-courses"></ul>
+    </div>
+
+    <div class="filters">
+            <h3>Filtry pojazdów</h3>
+
+            <label>Niskopodłogowość:</label><br>
+            <select>
+                <option>Niewymagana</option>
+                <option>Wymagana</option>
+            </select><br>
+
+            <label>Obecność klimatyzacji:</label><br>
+            <select>
+                <option>Niewymagana</option>
+                <option>Wymagana</option>
+            </select><br>
+
+            <label>Porty USB:</label><br>
+            <select>
+                <option>Niewymagane</option>
+                <option>Wymagane</option>
+            </select><br>
+
+            <label>Automat do sprzedaży biletów:</label><br>
+            <select>
+                <option>Niewymagany</option>
+                <option>Wymagany gotówkowy</option>
+                <option>Wymagany na kartę</option>
+                <option>Wymagany dowolny</option>
+            </select>
+        </div>
+
+    <!-- CONNECTIONS -->
+<div class="connections">
+    <h3>Dostępne połączenia</h3>
+
+    <table style="width:100%; border-collapse: collapse; background:white;">
+        <tr style="background:#e5e5e5; text-align:left;">
+            <th style="padding:10px; border:1px solid #ccc;">Odjazd</th>
+            <th style="padding:10px; border:1px solid #ccc;">Start</th>
+            <th style="padding:10px; border:1px solid #ccc;">Linie</th>
+            <th style="padding:10px; border:1px solid #ccc;">Koniec</th>
+            <th style="padding:10px; border:1px solid #ccc;">Przyjazd</th>
+            <th style="padding:10px; border:1px solid #ccc;">Niskopodł.</th>
+            <th style="padding:10px; border:1px solid #ccc;">Klimat.</th>
+            <th style="padding:10px; border:1px solid #ccc;">USB</th>
+            <th style="padding:10px; border:1px solid #ccc;">Automat</th>
+        </tr>
+
+        <!-- Połączenie bez przesiadek -->
+        <tr>
+            <td style="padding:10px; border:1px solid #ccc;">12:05</td>
+            <td style="padding:10px; border:1px solid #ccc;">Kromera</td>
+            <td style="padding:10px; border:1px solid #ccc;">145</td>
+            <td style="padding:10px; border:1px solid #ccc;">Pl. Grunwaldzki</td>
+            <td style="padding:10px; border:1px solid #ccc;">12:22</td>
+            <td style="padding:10px; border:1px solid #ccc;">Tak</td>
+            <td style="padding:10px; border:1px solid #ccc;">Tak</td>
+            <td style="padding:10px; border:1px solid #ccc;">Nie</td>
+            <td style="padding:10px; border:1px solid #ccc;">Karta</td>
+        </tr>
+
+        <!-- Połączenie z 1 przesiadką -->
+        <tr>
+            <td style="padding:10px; border:1px solid #ccc;">12:12</td>
+            <td style="padding:10px; border:1px solid #ccc;">Kromera</td>
+            <td style="padding:10px; border:1px solid #ccc;">111 → 10 min → 132</td>
+            <td style="padding:10px; border:1px solid #ccc;">Pl. Grunwaldzki</td>
+            <td style="padding:10px; border:1px solid #ccc;">12:41</td>
+            <td style="padding:10px; border:1px solid #ccc;">Częściowo</td>
+            <td style="padding:10px; border:1px solid #ccc;">Nie</td>
+            <td style="padding:10px; border:1px solid #ccc;">Tak</td>
+            <td style="padding:10px; border:1px solid #ccc;">Oba</td>
+        </tr>
+
+        <!-- Połączenie tramwajowe -->
+        <tr>
+            <td style="padding:10px; border:1px solid #ccc;">12:20</td>
+            <td style="padding:10px; border:1px solid #ccc;">Kromera</td>
+            <td style="padding:10px; border:1px solid #ccc;">T3</td>
+            <td style="padding:10px; border:1px solid #ccc;">Pl. Grunwaldzki</td>
+            <td style="padding:10px; border:1px solid #ccc;">12:38</td>
+            <td style="padding:10px; border:1px solid #ccc;">Tak</td>
+            <td style="padding:10px; border:1px solid #ccc;">Tak</td>
+            <td style="padding:10px; border:1px solid #ccc;">Tak</td>
+            <td style="padding:10px; border:1px solid #ccc;">Brak</td>
+        </tr>
+
+    </table>
+</div>
+</div>
+
+
+<script>
+const stops = [
+"Kromera","Wrocławska","Pl. Grunwaldzki","Pl. Bema","Dworzec Główny",
+"Sępolno","Nowowiejska","Piastowska","Hallera","Hubska","Tramwajowa",
+"Plac Solidarności","Park Południowy","Most Grunwaldzki","Borowska",
+"Świdnicka","Kazimierza Wielkiego","Ratusz","Oławska","Kościuszki",
+"Sienkiewicza","Legnicka","Gaj","Biskupin","Górczyn","Pilczyce",
+"Krzyki","Psie Pole","Wojszyce","Muchobór Wielki","Muchobór Mały",
+"Leśnica","Żerniki","Fabryczna","Centrum","Pl. Jana Pawła II",
+"Politechnika","Zoo","Stadion Wrocław","Hala Orbita","Plac Strzegomski",
+"Kopernika","Łódzka","Borek","Biskupin Zachodni","Grabiszyn",
+"Stare Miasto","Przedmieście Oławskie","Ołtaszyn","Jagodno",
+"Pawłowice","Krzyki Południowe","Karłowice","Psie Pole Północ"
+];
+
+const favorites = new Set();
+const favoriteCourses = [];
+const fromInput = document.getElementById("from");
+const toInput = document.getElementById("to");
+const saveBtn = document.getElementById("save-course");
+const favList = document.getElementById("favorite-courses");
+
+function setupAutocomplete(input, suggestionListId) {
+    const suggestionList = document.getElementById(suggestionListId);
+
+    input.addEventListener("input", () => {
+        const val = input.value.toLowerCase();
+        suggestionList.innerHTML = "";
+        if (!val) return;
+
+        stops.filter(s => s.toLowerCase().includes(val)).slice(0,10).forEach(stop => {
+            const li = document.createElement("li");
+            const span = document.createElement("span");
+            span.textContent = stop;
+            span.style.flex = "1";
+            span.addEventListener("click", () => {
+                input.value = stop;
+                suggestionList.innerHTML = "";
+            });
+
+            const favBtn = document.createElement("button");
+            favBtn.innerHTML = "♥";
+            favBtn.style.color = favorites.has(stop) ? "red" : "grey";
+            favBtn.addEventListener("click", e => {
+                e.stopPropagation();
+                if(favorites.has(stop)) favorites.delete(stop);
+                else favorites.add(stop);
+                favBtn.style.color = favorites.has(stop) ? "red" : "grey";
+            });
+
+            li.appendChild(span);
+            li.appendChild(favBtn);
+            suggestionList.appendChild(li);
+        });
+    });
+}
+
+setupAutocomplete(fromInput, "from-suggestions");
+setupAutocomplete(toInput, "to-suggestions");
+
+function renderFavorites() {
+    favList.innerHTML = "";
+    favoriteCourses.forEach(course => {
+        const li = document.createElement("li");
+        li.textContent = `${course.from} → ${course.to}`;
+        li.addEventListener("click", () => {
+            fromInput.value = course.from;
+            toInput.value = course.to;
+        });
+        favList.appendChild(li);
+    });
+}
+
+saveBtn.addEventListener("click", () => {
+    const fromVal = fromInput.value.trim();
+    const toVal = toInput.value.trim();
+    if(!fromVal || !toVal) return;
+    if(!favoriteCourses.some(c => c.from===fromVal && c.to===toVal)){
+        favoriteCourses.push({from: fromVal, to: toVal});
+        renderFavorites();
+    }
+});
+</script>
+
+</body>
+</html>

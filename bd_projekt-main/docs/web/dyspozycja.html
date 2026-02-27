@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikacja Transportowa</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            display: flex;
+            height: 100vh;
+            background: #f5f5f5;
+        }
+
+        /* LEFT MENU */
+        .sidebar {
+            width: 240px;
+            background: #1d1f21;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px 0;
+        }
+
+        .menu, .menu-bottom {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .menu a, .menu-bottom a {
+            padding: 12px 20px;
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+        }
+
+        .menu a:hover, .menu-bottom a:hover {
+            background: #333;
+        }
+
+        /* Disable option easily */
+        .disabled {
+            display: none;
+        }
+
+        /* RIGHT CONTENT */
+        .content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        input {
+            padding: 8px;
+            font-size: 16px;
+            width: 250px;
+        }
+
+        .filters {
+            margin-top: 40px;
+        }
+
+        select {
+            width: 300px;
+            padding: 8px;
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+
+        .connections {
+            margin-top: 40px;
+        }
+
+        .connection-box {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+        }
+
+        .minutes {
+            display: flex;
+            gap: 8px;
+        }
+
+        .minute {
+            padding: 4px 8px;
+            border: 1px solid #ccc;
+            cursor: pointer;
+            border-radius: 4px;
+            user-select: none;
+        }
+
+        .minute.selected {
+            background-color: #4a8af4;
+            color: white;
+            border-color: #1f5fd0;
+        }
+
+        .line-list {
+    width: 200px;
+    background: #f0f0f0;
+    padding: 20px;
+    border-right: 1px solid #ccc;
+}
+
+.line-list h3 {
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-size: 18px;
+}
+
+.line-list ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.line-list li {
+    margin-bottom: 8px;
+}
+
+.line-list li a {
+    display: block;
+    padding: 8px 12px;
+    background: white;
+    color: black;
+    text-decoration: none;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    text-align: center;
+    user-select: none;
+    transition: background 0.2s, color 0.2s;
+    cursor: pointer;
+}
+
+.line-list li a:hover {
+    background: #4a8af4;
+    color: white;
+}
+
+.line-list li a.selected {
+    background: #1f5fd0;
+    color: white;
+    border-color: #1f5fd0;
+}
+    </style>
+<style>
+  .green-minute {
+      background: #c8f7c5;
+      border-color: #66cc66;
+  }
+
+  .assigned-btn {
+      background: #4a8af4;
+      color: white;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+  }
+
+  .assigned-btn.assigned {
+      background: #2d7aef;
+      cursor: default;
+  }
+
+  .assigned-btn.in-use {
+      background: gray;
+      cursor: default;
+      color: white;
+  }
+</style>
+
+</head>
+
+<body>
+
+    <!-- LEFT SIDEBAR -->
+    <div class="sidebar">
+        <div class="menu">
+            <a href="dyspozycja.html" id="dyspozycja">Dyspozycja</a>
+        </div>
+
+        <!-- Bottom menu -->
+        <div class="menu-bottom">
+            <a href="logowanie.html">Wyloguj się</a>
+        </div>
+    </div>
+
+    <!-- DRUGI LEWY PANEL: WYBÓR LINII -->
+    <div class="line-list">
+        <h3>Linie</h3>
+        <ul>
+            <li><a href="#">102</a></li>
+            <li><a href="#">105</a></li>
+            <li><a href="#">111</a></li>
+            <li><a href="#">120</a></li>
+            <li><a href="#">131</a></li>
+            <li><a href="#">145</a></li>
+            <li><a href="#">315</a></li>
+            <li><a href="#">A</a></li>
+            <li><a href="#">D</a></li>
+            <li><a href="#">K</a></li>
+            <li><a href="#">T3</a></li>
+        </ul>
+    </div>
+
+    <!-- PRAWA STRONA -->
+    <div class="content" style="padding:30px;">
+
+        <!-- TABELA GODZINOWA -->
+        <h2>
+            Odjazdy dnia
+            <input type="date" id="schedule-date" style="padding:4px 6px; font-size:16px; margin-left:8px;">
+            <select id="route-variant"
+                    style="padding:4px 6px; font-size:16px;">
+                <option value="fastest">Kromera -> Pl. Grunwaldzki</option>
+                <option value="low-floor">Kromera -> Pl. Grunwaldzki (przez Wrocławska)</option>
+            </select>
+        </h2>
+        <script>
+            // Ustawienie domyślnie jutrzejszej daty
+            const dateInput = document.getElementById("schedule-date");
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            // Formatuj na YYYY-MM-DD
+            const yyyy = tomorrow.getFullYear();
+            const mm = String(tomorrow.getMonth() + 1).padStart(2, '0');
+            const dd = String(tomorrow.getDate()).padStart(2, '0');
+            dateInput.value = `${yyyy}-${mm}-${dd}`;
+        </script>
+
+        <table class="timetable">
+            <thead>
+                <tr>
+                    <th>Godzina</th>
+                    <th>Minuty</th>
+                </tr>
+            </thead>
+            <tbody>
+
+                <tr>
+                    <td>05</td>
+                    <td class="minutes">
+                        <span class="minute">00</span>
+                        <span class="minute">15</span>
+                        <span class="minute">30</span>
+                        <span class="minute">45</span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>06</td>
+                    <td class="minutes">
+                        <span class="minute">00</span>
+                        <span class="minute">10</span>
+                        <span class="minute">20</span>
+                        <span class="minute">30</span>
+                        <span class="minute">40</span>
+                        <span class="minute">50</span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>07</td>
+                    <td class="minutes">
+                        <span class="minute">03</span>
+                        <span class="minute">13</span>
+                        <span class="minute">23</span>
+                        <span class="minute">33</span>
+                        <span class="minute">43</span>
+                        <span class="minute">53</span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>08</td>
+                    <td class="minutes">
+                        <span class="minute">05</span>
+                        <span class="minute">25</span>
+                        <span class="minute">45</span>
+                    </td>
+                </tr>
+
+            </tbody>
+        </table>
+
+        <!-- WYBÓR POJAZDU -->
+        <h2>Wybór pojazdu</h2>
+
+        <div style="display:flex; flex-wrap:wrap; gap:20px; margin-bottom:30px;">
+
+            <div>
+                <label>Typ pojazdu:</label><br>
+                <select>
+                    <option>Dowolny</option>
+                    <option>BUS</option>
+                    <option>TRAM</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Model:</label><br>
+                <select>
+                    <option>Dowolny</option>
+                    <option>Solaris Urbino 12</option>
+                    <option>Solaris Urbino 18</option>
+                    <option>Pesa Twist</option>
+                    <option>Moderus Beta</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Silnik:</label><br>
+                <select>
+                    <option>Dowolny</option>
+                    <option>DIESEL</option>
+                    <option>HYBRID</option>
+                    <option>ELECTRIC</option>
+                    <option>LNG</option>
+                    <option>HYDROGEN</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Pojemność pasażerska minimalna:</label><br>
+                <input type="number" placeholder="np. 100">
+            </div>
+
+            <div>
+                <label>Liczba członów:</label><br>
+                <input type="number" placeholder="np. 3">
+            </div>
+
+            <div>
+                <label>Niskopodłogowość:</label><br>
+                <select>
+                    <option>Dowolna</option>
+                    <option>Tak</option>
+                    <option>Nie</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Klimatyzacja:</label><br>
+                <select>
+                    <option>Dowolna</option>
+                    <option>Tak</option>
+                    <option>Nie</option>
+                </select>
+            </div>
+
+            <div>
+                <label>USB:</label><br>
+                <select>
+                    <option>Dowolne</option>
+                    <option>Tak</option>
+                    <option>Nie</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Automat biletowy:</label><br>
+                <select>
+                    <option>Dowolny</option>
+                    <option>CASH</option>
+                    <option>CONTACTLESS</option>
+                    <option>BOTH</option>
+                    <option>Brak</option>
+                </select>
+            </div>
+
+        </div>
+
+        <!-- LISTA POJAZDÓW -->
+        <h2>Lista pojazdów</h2>
+        <button id="show-fleet-stats" style="margin-bottom:10px; background:#4a8af4; color:white; padding:6px 12px; border:none; border-radius:4px; cursor:pointer;">
+        Wyświetl statystyki taboru
+        </button>
+
+        <table style="width:100%; border-collapse:collapse; background:white;">
+            <tr style="background:#e5e5e5;">
+                <th style="border:1px solid #ccc; padding:8px;">Nr taborowy</th>
+                <th style="border:1px solid #ccc; padding:8px;">Model</th>
+                <th style="border:1px solid #ccc; padding:8px;">Silnik</th>
+                <th style="border:1px solid #ccc; padding:8px;">Niskopodł.</th>
+                <th style="border:1px solid #ccc; padding:8px;">Klima</th>
+                <th style="border:1px solid #ccc; padding:8px;">USB</th>
+                <th style="border:1px solid #ccc; padding:8px;">Automat</th>
+                <th style="border:1px solid #ccc; padding:8px;">Akcja</th>
+            </tr>
+
+            <tr>
+                <td style="border:1px solid #ccc; padding:8px;">8012</td>
+                <td style="border:1px solid #ccc; padding:8px;">Solaris Urbino 12</td>
+                <td style="border:1px solid #ccc; padding:8px;">DIESEL</td>
+                <td style="border:1px solid #ccc; padding:8px;">Tak</td>
+                <td style="border:1px solid #ccc; padding:8px;">Tak</td>
+                <td style="border:1px solid #ccc; padding:8px;">Nie</td>
+                <td style="border:1px solid #ccc; padding:8px;">CONTACTLESS</td>
+                <td style="border:1px solid #ccc; padding:8px;">
+                    <button class="assigned-btn">Przypisz</button>
+                </td>
+
+            </tr>
+
+            <tr>
+                <td style="border:1px solid #ccc; padding:8px;">9031</td>
+                <td style="border:1px solid #ccc; padding:8px;">Solaris Urbino 18</td>
+                <td style="border:1px solid #ccc; padding:8px;">HYBRID</td>
+                <td style="border:1px solid #ccc; padding:8px;">Tak</td>
+                <td style="border:1px solid #ccc; padding:8px;">Tak</td>
+                <td style="border:1px solid #ccc; padding:8px;">Tak</td>
+                <td style="border:1px solid #ccc; padding:8px;">CASH + CONTACTLESS</td>
+                <td style="border:1px solid #ccc; padding:8px;">
+                    <button class="assigned-btn">Przypisz</button>
+                </td>
+            </tr>
+
+            <tr>
+                <td style="border:1px solid #ccc; padding:8px;">3002</td>
+                <td style="border:1px solid #ccc; padding:8px;">Pesa Twist</td>
+                <td style="border:1px solid #ccc; padding:8px;">ELECTRIC</td>
+                <td style="border:1px solid #ccc; padding:8px;">Tak</td>
+                <td style="border:1px solid #ccc; padding:8px;">Tak</td>
+                <td style="border:1px solid #ccc; padding:8px;">Tak</td>
+                <td style="border:1px solid #ccc; padding:8px;">Brak</td>
+                <td style="border:1px solid #ccc; padding:8px;">
+                    <button style="
+                            background: gray;
+                            color: white;
+                            border: none;
+                            padding: 4px 8px;
+                            border-radius: 4px;
+                            cursor: default;"
+                            disabled>
+                        W użyciu
+                    </button>
+                </td>
+            </tr>
+
+        </table>
+
+    </div>
+
+    <div id="fleet-stats-modal" style="
+        display:none;
+        position:fixed;
+        top:0; left:0; width:100%; height:100%;
+        background: rgba(0,0,0,0.6);
+        z-index:9999;
+        justify-content:center;
+        align-items:center;">
+
+    <div style="
+        background:white;
+        border-radius:8px;
+        width:400px;
+        max-width:90%;
+        padding:20px;
+        box-shadow:0 5px 15px rgba(0,0,0,0.3);
+        position:relative;">
+
+        <span id="close-fleet-modal" style="
+            position:absolute;
+            top:10px; right:15px;
+            font-size:20px;
+            font-weight:bold;
+            cursor:pointer;">&times;</span>
+
+        <h3 style="margin-top:0;">Statystyki taboru</h3>
+        <ul style="text-align:left; padding-left:20px; line-height:1.5;">
+        <li>Łączna liczba pojazdów: 150</li>
+        <li>Pojazdy aktualnie w ruchu: 105 (70%)</li>
+        <li>Średnie obłożenie taboru: 72% czasu operacyjnego</li>
+        <li>Średni czas postoju pojazdu: 3h 15min dziennie</li>
+        <li>Procent pojazdów niskopodłogowych: 80%</li>
+        <li>Procent pojazdów z klimatyzacją: 93%</li>
+        <li>Procent pojazdów elektrycznych: 13%</li>
+        <li>Średni dzienny przebieg pojazdu: 250 km</li>
+        <li>Procent pojazdów z automatem biletowym: 97%</li>
+        </ul>
+    </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll(".minute").forEach(min => {
+                min.addEventListener("click", () => {
+                    min.classList.toggle("selected");
+                });
+            });
+        });
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+    // 1. Zielone godziny
+    const greenTimes = {
+        "05": ["15", "45"],
+        "06": ["00", "30"],
+        "07": ["13", "33"],
+        "08": ["05"]
+    };
+
+    document.querySelectorAll(".timetable tbody tr").forEach(tr => {
+        const hour = tr.querySelector("td:first-child").textContent;
+        tr.querySelectorAll(".minute").forEach(min => {
+            if(greenTimes[hour]?.includes(min.textContent)){
+                min.classList.add("green-minute");
+            }
+        });
+    });
+
+    // 2. Przypisywanie pojazdów
+    document.querySelectorAll(".assigned-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            if(btn.classList.contains("assigned") || btn.classList.contains("in-use")) return;
+            btn.textContent = "Przypisano";
+            btn.classList.add("assigned");
+        });
+    });
+
+    // 3. Modal statystyk taboru
+    const fleetModal = document.getElementById("fleet-stats-modal");
+    const fleetList = document.getElementById("fleet-stats-list");
+    const showBtn = document.getElementById("show-fleet-stats");
+    const closeBtn = fleetModal.querySelector(".close");
+
+    const fleetStats = [
+        "8012 - W użyciu: 60%",
+        "9031 - W użyciu: 45%",
+        "3002 - W użyciu: 80%",
+        "1201 - W użyciu: 20%",
+        "5020 - W użyciu: 70%",
+        "7001 - W użyciu: 50%",
+        "8112 - W użyciu: 30%",
+        "9045 - W użyciu: 90%",
+        "3050 - W użyciu: 55%",
+        "6066 - W użyciu: 75%"
+    ];
+
+    showBtn.addEventListener("click", () => {
+        fleetList.innerHTML = "";
+        fleetStats.forEach(stat => {
+            const li = document.createElement("li");
+            li.textContent = stat;
+            fleetList.appendChild(li);
+        });
+        fleetModal.style.display = "block";
+    });
+
+    closeBtn.addEventListener("click", () => {
+        fleetModal.style.display = "none";
+    });
+
+    window.addEventListener("click", e => {
+        if(e.target == fleetModal) fleetModal.style.display = "none";
+    });
+});
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const lines = document.querySelectorAll(".line-list li a");
+            lines.forEach(line => {
+                line.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    lines.forEach(l => l.classList.remove("selected")); // odznacza pozostałe
+                    line.classList.add("selected"); // zaznacza klikniętą
+                });
+            });
+        });
+    </script>
+
+    <script>
+document.getElementById("show-fleet-stats").addEventListener("click", () => {
+    document.getElementById("fleet-stats-modal").style.display = "flex";
+});
+
+document.getElementById("close-fleet-modal").addEventListener("click", () => {
+    document.getElementById("fleet-stats-modal").style.display = "none";
+});
+
+window.addEventListener("click", e => {
+    if(e.target.id === "fleet-stats-modal") {
+        e.target.style.display = "none";
+    }
+});
+</script>
+
+</body>
+</html>

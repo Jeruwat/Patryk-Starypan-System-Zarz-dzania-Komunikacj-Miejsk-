@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikacja Transportowa</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            display: flex;
+            height: 100vh;
+            background: #f5f5f5;
+        }
+
+        /* LEFT MENU */
+        .sidebar {
+            width: 240px;
+            background: #1d1f21;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px 0;
+        }
+
+        .menu, .menu-bottom {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .menu a, .menu-bottom a {
+            padding: 12px 20px;
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+        }
+
+        .menu a:hover, .menu-bottom a:hover {
+            background: #333;
+        }
+
+        /* Disable option easily */
+        .disabled {
+            display: none;
+        }
+
+        /* RIGHT CONTENT */
+        .content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        input {
+            padding: 8px;
+            font-size: 16px;
+            width: 250px;
+        }
+
+        .filters {
+            margin-top: 40px;
+        }
+
+        select {
+            width: 300px;
+            padding: 8px;
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+
+        .connections {
+            margin-top: 40px;
+        }
+
+        .connection-box {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LEFT SIDEBAR -->
+    <div class="sidebar">
+        <div class="menu">
+            <a href="wyszukiwanie-trasy.html" id="planowanie">Wyszukiwanie trasy</a>
+        </div>
+
+        <!-- Bottom menu -->
+        <div class="menu-bottom">
+            <a href="logowanie.html">Zarejestruj się</a>
+            <a href="logowanie.html">Zaloguj się</a>
+        </div>
+    </div>
+
+    <!-- RIGHT CONTENT -->
+    <div class="content">
+
+        <div class="input-row">
+            <div>
+                <label for="from">Z:</label><br>
+                <input type="text" id="from" placeholder="Przystanek początkowy">
+            </div>
+            <div>
+                <label for="to">Do:</label><br>
+                <input type="text" id="to" placeholder="Przystanek końcowy">
+            </div>
+        </div>
+
+        <!-- FILTERS -->
+        <div class="filters">
+            <h3>Filtry pojazdów</h3>
+
+            <label>Niskopodłogowość:</label><br>
+            <select>
+                <option>Niewymagana</option>
+                <option>Wymagana</option>
+            </select><br>
+
+            <label>Obecność klimatyzacji:</label><br>
+            <select>
+                <option>Niewymagana</option>
+                <option>Wymagana</option>
+            </select><br>
+
+            <label>Porty USB:</label><br>
+            <select>
+                <option>Niewymagane</option>
+                <option>Wymagane</option>
+            </select><br>
+
+            <label>Automat do sprzedaży biletów:</label><br>
+            <select>
+                <option>Niewymagany</option>
+                <option>Wymagany gotówkowy</option>
+                <option>Wymagany na kartę</option>
+                <option>Wymagany dowolny</option>
+            </select>
+        </div>
+
+        <!-- CONNECTIONS -->
+        <div class="connections">
+    <h3>Dostępne połączenia</h3>
+
+    <table style="width:100%; border-collapse: collapse; background:white;">
+        <tr style="background:#e5e5e5; text-align:left;">
+            <th style="padding:10px; border:1px solid #ccc;">Odjazd</th>
+            <th style="padding:10px; border:1px solid #ccc;">Start</th>
+            <th style="padding:10px; border:1px solid #ccc;">Linie</th>
+            <th style="padding:10px; border:1px solid #ccc;">Koniec</th>
+            <th style="padding:10px; border:1px solid #ccc;">Przyjazd</th>
+            <th style="padding:10px; border:1px solid #ccc;">Niskopodł.</th>
+            <th style="padding:10px; border:1px solid #ccc;">Klimat.</th>
+            <th style="padding:10px; border:1px solid #ccc;">USB</th>
+            <th style="padding:10px; border:1px solid #ccc;">Automat</th>
+        </tr>
+
+        <!-- Połączenie bez przesiadek -->
+        <tr>
+            <td style="padding:10px; border:1px solid #ccc;">12:05</td>
+            <td style="padding:10px; border:1px solid #ccc;">Kromera</td>
+            <td style="padding:10px; border:1px solid #ccc;">145</td>
+            <td style="padding:10px; border:1px solid #ccc;">Pl. Grunwaldzki</td>
+            <td style="padding:10px; border:1px solid #ccc;">12:22</td>
+            <td style="padding:10px; border:1px solid #ccc;">Tak</td>
+            <td style="padding:10px; border:1px solid #ccc;">Tak</td>
+            <td style="padding:10px; border:1px solid #ccc;">Nie</td>
+            <td style="padding:10px; border:1px solid #ccc;">Karta</td>
+        </tr>
+
+        <!-- Połączenie z 1 przesiadką -->
+        <tr>
+            <td style="padding:10px; border:1px solid #ccc;">12:12</td>
+            <td style="padding:10px; border:1px solid #ccc;">Kromera</td>
+            <td style="padding:10px; border:1px solid #ccc;">
+                111 → 10 min → 132
+            </td>
+            <td style="padding:10px; border:1px solid #ccc;">Pl. Grunwaldzki</td>
+            <td style="padding:10px; border:1px solid #ccc;">12:41</td>
+            <td style="padding:10px; border:1px solid #ccc;">Częściowo</td>
+            <td style="padding:10px; border:1px solid #ccc;">Nie</td>
+            <td style="padding:10px; border:1px solid #ccc;">Tak</td>
+            <td style="padding:10px; border:1px solid #ccc;">Oba</td>
+        </tr>
+
+        <!-- Połączenie tramwajowe -->
+        <tr>
+            <td style="padding:10px; border:1px solid #ccc;">12:20</td>
+            <td style="padding:10px; border:1px solid #ccc;">Kromera</td>
+            <td style="padding:10px; border:1px solid #ccc;">T3</td>
+            <td style="padding:10px; border:1px solid #ccc;">Pl. Grunwaldzki</td>
+            <td style="padding:10px; border:1px solid #ccc;">12:38</td>
+            <td style="padding:10px; border:1px solid #ccc;">Tak</td>
+            <td style="padding:10px; border:1px solid #ccc;">Tak</td>
+            <td style="padding:10px; border:1px solid #ccc;">Tak</td>
+            <td style="padding:10px; border:1px solid #ccc;">Brak</td>
+        </tr>
+
+    </table>
+</div>
+
+    </div>
+
+</body>
+</html>

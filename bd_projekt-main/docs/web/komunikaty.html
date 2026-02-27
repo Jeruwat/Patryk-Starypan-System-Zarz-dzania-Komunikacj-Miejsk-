@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikacja Transportowa</title>
+    <!-- <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            display: flex;
+            height: 100vh;
+            background: #f5f5f5;
+        }
+
+        /* LEFT MENU */
+        .sidebar {
+            width: 240px;
+            background: #1d1f21;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px 0;
+        }
+
+        .menu, .menu-bottom {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .menu a, .menu-bottom a {
+            padding: 12px 20px;
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+        }
+
+        .menu a:hover, .menu-bottom a:hover {
+            background: #333;
+        }
+
+        /* Disable option easily */
+        .disabled {
+            display: none;
+        }
+
+        /* RIGHT CONTENT */
+        .content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        input {
+            padding: 8px;
+            font-size: 16px;
+            width: 250px;
+        }
+
+        .filters {
+            margin-top: 40px;
+        }
+
+        select {
+            width: 300px;
+            padding: 8px;
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+
+        .connections {
+            margin-top: 40px;
+        }
+
+        .connection-box {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+        }
+
+        .line-list {
+    width: 200px;
+    background: #f0f0f0;
+    padding: 10px;
+    border-right: 1px solid #ccc;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.line-list ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.line-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.line-btn {
+    flex: 1;
+    padding: 6px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: white;
+    cursor: pointer;
+}
+
+.remove-line {
+    background: red;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    padding: 4px 8px;
+    margin-left: 4px;
+}
+
+.remove-line:hover {
+    background: darkred;
+}
+
+.add-line-container {
+    display: flex;
+    margin-top: 10px;
+    gap: 4px;
+}
+
+.add-line-container input {
+    flex: 1;
+    padding: 4px;
+    box-sizing: border-box;
+}
+
+.add-line-container button {
+    padding: 4px 8px;
+    cursor: pointer;
+}
+
+
+        /* Pasek wariantów */
+        .route-variants {
+            padding: 10px;
+            background: #f5f5f5;
+            border-bottom: 1px solid #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .variants-list {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            flex: 1;
+        }
+
+        .variants-list .variant,
+        .variants-list .add-variant {
+            padding: 6px 12px;
+            border: 1px solid #ccc;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .variants-list .variant.selected {
+            background: #4a8af4;
+            color: white;
+            border-color: #1f5fd0;
+        }
+
+        /* Nowe pola po prawej */
+        .variant-options {
+            margin-left: auto;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .variant-options input {
+            width: 80px;
+            padding: 4px;
+            text-align: center;
+        }
+
+        .variant-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .remove-variant {
+            background: red;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            padding: 4px 8px;
+            font-size: 14px;
+        }
+
+        .remove-variant:hover {
+            background: darkred;
+        }
+
+        /* Główne kolumny */
+        .planner-main {
+            display: flex;
+            flex-direction: row; /* już było, powoduje poziomo */
+            height: calc(100% - 60px);
+        }
+        .planist-container {
+            display: flex;
+            flex-direction: column; /* pionowo: pasek nad kolumnami */
+            height: 100%;
+            width: 100%;
+        }
+
+        .stops-column {
+            width: 200px;
+            background: #f0f0f0;
+            padding: 10px;
+            border-right: 1px solid #ccc;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .stops-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex: 1;
+        }
+
+        .stops-list li {
+            padding: 6px;
+            border-bottom: 1px solid #ccc;
+            cursor: grab;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            border-radius: 4px;
+            margin-bottom: 4px;
+        }
+
+        .stops-list li.dragging {
+            opacity: 0.5;
+        }
+
+        .stops-list button.remove-stop {
+            background: red;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            line-height: 18px;
+            text-align: center;
+            padding: 0;
+        }
+
+        #new-stop {
+            padding: 6px;
+            margin-top: 10px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        #new-stop {
+            padding: 6px;
+            margin-top: 10px;
+        }
+
+        .suggestions {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            background: white;
+            border: 1px solid #ccc;
+            max-height: 100px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .suggestions li {
+            padding: 6px;
+            cursor: pointer;
+        }
+
+        .suggestions li:hover {
+            background: #eee;
+        }
+
+        .hours-column {
+            flex: 1;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .buttons-top {
+            margin-bottom: 10px;
+        }
+
+        .buttons-top button {
+            margin-right: 10px;
+            padding: 6px 12px;
+            cursor: pointer;
+        }
+
+        .hours-table {
+            width: 100%;
+            border-collapse: collapse;
+            flex: 1;
+        }
+
+        .hours-table th,
+        .hours-table td {
+            border: 1px solid #ccc;
+            padding: 6px;
+            text-align: center;
+        }
+
+        .minutes span {
+            display: inline-block;
+            margin: 2px;
+            padding: 4px 6px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .minutes span.selected {
+            background: #4a8af4;
+            color: white;
+            border-color: #1f5fd0;
+        }
+
+        .delete-btn {
+            margin-top: 10px;
+            padding: 6px 12px;
+            background: red;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .delete-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Modal */
+        .modal {
+        display: none; /* domyślnie ukryty */
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0,0,0,0.4);
+        }
+
+        .modal-content {
+        background-color: #fefefe;
+        margin: 15% auto;
+        padding: 20px;
+        border: 1px solid #888;
+        width: 300px;
+        border-radius: 6px;
+        text-align: center;
+        }
+
+        .modal-content h3 {
+        margin-top: 0;
+        }
+
+        .close {
+        color: #aaa;
+        float: right;
+        font-size: 24px;
+        font-weight: bold;
+        cursor: pointer;
+        }
+
+        .close:hover {
+        color: black;
+        }
+
+        .modal input {
+        width: 80%;
+        padding: 4px;
+        margin-top: 4px;
+        }
+
+        .modal button {
+        margin-top: 10px;
+        padding: 6px 12px;
+        cursor: pointer;
+        }
+
+        .stops-panel {
+    padding: 10px;
+    background: #f0f0f0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.stops-panel ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.stop-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px;
+    background: white;
+    border-radius: 4px;
+}
+
+.stop-name {
+    flex: 1;
+    cursor: pointer;
+    padding: 4px;
+}
+
+.stop-controls {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.stop-controls input[type="text"] {
+    width: 120px;
+    padding: 4px;
+}
+
+/* styl przycisku usuń */
+.stop-controls button.remove-stop {
+    background: red;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    padding: 4px 8px;
+}
+.stop-controls button.remove-stop:hover {
+    background: darkred;
+}
+
+/* toggle button TRAM/BUS */
+.vehicle-toggle {
+    display: flex;
+    gap: 4px;
+}
+
+.vehicle-btn {
+    padding: 4px 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: #eee;
+    cursor: pointer;
+    user-select: none;
+}
+
+.vehicle-btn.active {
+    background: #4a8af4;
+    color: white;
+    border-color: #1f5fd0;
+}
+
+.add-stop-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+.add-stop-container input[type="text"] {
+    padding: 4px;
+    width: 120px;
+    box-sizing: border-box;
+}
+
+.add-stop-container button {
+    padding: 4px 8px;
+    cursor: pointer;
+}
+
+    </style> -->
+    <style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    display: flex;
+    height: 100vh;
+    background: #f5f5f5;
+}
+
+/* LEFT MENU */
+.sidebar {
+    width: 240px;
+    background: #1d1f21;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20px 0;
+}
+
+.menu, .menu-bottom {
+    display: flex;
+    flex-direction: column;
+}
+
+.menu a, .menu-bottom a {
+    padding: 12px 20px;
+    color: white;
+    text-decoration: none;
+    font-size: 16px;
+}
+
+.menu a:hover, .menu-bottom a:hover {
+    background: #333;
+}
+
+/* RIGHT CONTENT */
+.content {
+    flex: 1;
+    padding: 30px;
+    overflow-y: auto;
+}
+
+button {
+    padding: 6px 12px;
+    cursor: pointer;
+    border: none;
+    border-radius: 4px;
+}
+
+button.delete-msg {
+    background: red;
+    color: white;
+}
+
+button#add-message {
+    background: #4a8af4;
+    color: white;
+    margin-bottom: 12px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+table th, table td {
+    border: 1px solid #ccc;
+    padding: 6px;
+    text-align: left;
+    vertical-align: top;
+}
+
+table td .lines {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    background-color: rgba(0,0,0,0.4);
+}
+
+.modal-content {
+    background: #fefefe;
+    margin: 10% auto;
+    padding: 20px;
+    border-radius: 6px;
+    width: 400px;
+}
+
+.close {
+    float: right;
+    font-size: 24px;
+    cursor: pointer;
+    color: #aaa;
+}
+
+.close:hover { color: black; }
+
+.modal input, .modal textarea, .modal select {
+    width: 100%;
+    padding: 6px;
+    margin-top: 6px;
+    margin-bottom: 12px;
+    box-sizing: border-box;
+}
+
+.modal textarea {
+    resize: vertical;
+}
+</style>
+</head>
+
+<body>
+
+    <!-- LEFT SIDEBAR -->
+    <div class="sidebar">
+        <div class="menu">
+            <a href="planowanie.html" id="planowanie">Linie</a>
+            <a href="przystanki.html" id="przystanki">Przystanki</a>
+            <a href="planowanie-tymczasowe.html" id="przystanki">Linie tymczasowe</a>
+            <a href="komunikaty.html" id="komunikaty">Komunikaty</a>
+        </div>
+
+        <!-- Bottom menu -->
+        <div class="menu-bottom">
+            <a href="logowanie.html">Wyloguj się</a>
+        </div>
+    </div>
+
+    <div class="content">
+    <button id="add-message">Dodaj komunikat</button>
+    <table id="messages-table">
+        <thead>
+            <tr>
+                <th>Data od</th>
+                <th>Data do</th>
+                <th>Tytuł</th>
+                <th>Treść</th>
+                <th>Linie</th>
+                <th>Akcje</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Przykładowe komunikaty -->
+            <tr>
+                <td>2025-12-10</td>
+                <td>2025-12-12</td>
+                <td>Prace torowe</td>
+                <td style="white-space: pre-wrap;">Na odcinku centrum – Dworzec będą prowadzone prace torowe, możliwe opóźnienia.</td>
+                <td class="lines"><span>102</span>, <span>105</span></td>
+                <td><button class="delete-msg">×</button></td>
+            </tr>
+            <tr>
+                <td>2025-12-11</td>
+                <td>2025-12-11</td>
+                <td>Awaria sygnalizacji</td>
+                <td style="white-space: pre-wrap;">Awaria sygnalizacji świetlnej na skrzyżowaniu Pl. Grunwaldzki – Wrocławska. Zalecane objazdy.</td>
+                <td class="lines"><span>111</span>, <span>120</span></td>
+                <td><button class="delete-msg">×</button></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal dodawania komunikatu -->
+<div id="add-message-modal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h3>Dodaj komunikat</h3>
+        <label>Data od: <input type="date" id="msg-from"></label>
+        <label>Data do: <input type="date" id="msg-to"></label>
+        <label>Tytuł: <input type="text" id="msg-title"></label>
+        <label>Treść: <textarea id="msg-content" rows="4"></textarea></label>
+        <label>Linie:
+            <select id="msg-lines" multiple size="5">
+                <option>102</option>
+                <option>105</option>
+                <option>111</option>
+                <option>120</option>
+                <option>131</option>
+                <option>145</option>
+                <option>315</option>
+            </select>
+        </label>
+        <button id="save-message">Dodaj</button>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const addBtn = document.getElementById("add-message");
+    const modal = document.getElementById("add-message-modal");
+    const closeModal = modal.querySelector(".close");
+    const saveBtn = document.getElementById("save-message");
+    const tableBody = document.querySelector("#messages-table tbody");
+
+    const lines = ["102","105","111","120","131","145","315"]; // mock list
+
+    // Wypełnij select linii
+    const linesSelect = document.getElementById("msg-lines");
+    lines.forEach(l => {
+        const opt = document.createElement("option");
+        opt.value = l;
+        opt.textContent = l;
+        linesSelect.appendChild(opt);
+    });
+
+    // Usuń komunikaty w przykładowych wierszach
+    tableBody.querySelectorAll(".delete-msg").forEach(btn => {
+        btn.addEventListener("click", e => e.target.closest("tr").remove());
+    });
+
+    addBtn.addEventListener("click", () => modal.style.display = "block");
+    closeModal.addEventListener("click", () => modal.style.display = "none");
+    window.addEventListener("click", e => { if(e.target===modal) modal.style.display="none"; });
+
+    saveBtn.addEventListener("click", () => {
+        const from = document.getElementById("msg-from").value;
+        const to = document.getElementById("msg-to").value;
+        const title = document.getElementById("msg-title").value;
+        const content = document.getElementById("msg-content").value;
+        const selectedLines = [...linesSelect.selectedOptions].map(o => o.value);
+
+        if(!from || !to || !title || !content) return alert("Wypełnij wszystkie pola!");
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${from}</td>
+            <td>${to}</td>
+            <td>${title}</td>
+            <td style="white-space: pre-wrap;">${content}</td>
+            <td class="lines">${selectedLines.map(l=>`<span>${l}</span>`).join(", ")}</td>
+            <td><button class="delete-msg">×</button></td>
+        `;
+
+        tr.querySelector(".delete-msg").addEventListener("click", () => tr.remove());
+
+        tableBody.appendChild(tr);
+
+        modal.style.display = "none";
+        modal.querySelectorAll("input,textarea").forEach(i => i.value="");
+        linesSelect.selectedIndex = -1;
+    });
+});
+</script>
+
+</body>
+</html>

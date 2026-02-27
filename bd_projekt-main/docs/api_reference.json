@@ -1,0 +1,286 @@
+{
+  "endpoints": [
+    {
+      "access": [
+        "U",
+        "P",
+        "D",
+        "A"
+      ],
+      "description": "Return full information about the currently authenticated user.",
+      "method": "GET",
+      "path": "/user/",
+      "response": "UserSerializer"
+    },
+    {
+      "access": [
+        "A"
+      ],
+      "description": "List all users with full information.",
+      "method": "GET",
+      "path": "/user/admin/",
+      "response": "List[UserSerializer]"
+    },
+    {
+      "access": [
+        "A"
+      ],
+      "behaviour": [
+        "If user exists AND b_registered=true AND permission='U' -> update permission",
+        "If user does not exist -> create new user with b_registered=false"
+      ],
+      "description": "Create or update a user by email. If a registered user with permission 'U' exists, update permission. Otherwise create a new unregistered user.",
+      "method": "POST",
+      "path": "/user/admin/",
+      "request_body": {
+        "email": "string",
+        "permission": "enum['U','P','D']"
+      },
+      "response": "UserSerializer"
+    },
+    {
+      "access": [
+        "U",
+        "P",
+        "D",
+        "A"
+      ],
+      "behaviour": [
+        "Email is taken from JWT",
+        "If user exists and b_registered=false -> update and set b_registered=true",
+        "If user does not exist -> create new user with permission='U' and b_registered=true"
+      ],
+      "description": "Register user based on JWT data (Auth0).",
+      "method": "POST",
+      "path": "/register/",
+      "response": "UserSerializer"
+    },
+    {
+      "access": [
+        "P",
+        "A",
+        "D"
+      ],
+      "description": "List all routes.",
+      "method": "GET",
+      "path": "/route/",
+      "response": "List[RouteSerializer]"
+    },
+    {
+      "access": [
+        "P",
+        "A"
+      ],
+      "description": "Create a new route.",
+      "method": "POST",
+      "path": "/route/",
+      "request_body": {
+        "id": "string (route identifier)"
+      },
+      "response": "RouteSerializer"
+    },
+    {
+      "access": [
+        "P",
+        "A",
+        "D"
+      ],
+      "description": "Delete a route.",
+      "method": "DELETE",
+      "path": "/route/{route_id}/",
+      "side_effects": [
+        "All dependent objects are deleted via CASCADE"
+      ]
+    },
+    {
+      "access": [
+        "P",
+        "A",
+        "D"
+      ],
+      "description": "List route variants for a given route.",
+      "method": "GET",
+      "path": "/route/{route_id}/route_variant/",
+      "response": "List[RouteVariantSerializer]"
+    },
+    {
+      "access": [
+        "P",
+        "A"
+      ],
+      "defaults": {
+        "base_route_variant": null,
+        "end_day": null,
+        "start_day": null
+      },
+      "description": "Create a route variant for a given route.",
+      "method": "POST",
+      "path": "/route/{route_id}/route_variant/",
+      "request_body": {
+        "name": "string"
+      },
+      "response": "RouteVariantSerializer"
+    },
+    {
+      "access": [
+        "P",
+        "A"
+      ],
+      "description": "Delete a route variant.",
+      "method": "DELETE",
+      "path": "/route/{route_id}/route_variant/{variant_id}/"
+    },
+    {
+      "access": [
+        "P",
+        "A",
+        "D"
+      ],
+      "description": "List vehicles with filtering via query parameters.",
+      "filtering": "Allowed on all fields",
+      "method": "GET",
+      "path": "/vehicle/",
+      "response": "List[VehicleSerializer]"
+    },
+    {
+      "access": [
+        "A"
+      ],
+      "description": "Create a vehicle.",
+      "method": "POST",
+      "path": "/vehicle/",
+      "response": "VehicleSerializer"
+    },
+    {
+      "access": [
+        "A"
+      ],
+      "description": "Delete a vehicle.",
+      "method": "DELETE",
+      "path": "/vehicle/{vehicle_id}/"
+    },
+    {
+      "access": [
+        "U",
+        "P",
+        "D",
+        "A"
+      ],
+      "description": "List all stops.",
+      "method": "GET",
+      "path": "/stop/",
+      "response": "List[StopSerializer]"
+    },
+    {
+      "access": [
+        "P",
+        "A"
+      ],
+      "description": "Create a stop.",
+      "method": "POST",
+      "path": "/stop/",
+      "response": "StopSerializer"
+    },
+    {
+      "access": [
+        "P",
+        "A"
+      ],
+      "description": "Delete a stop.",
+      "method": "DELETE",
+      "path": "/stop/{stop_id}/"
+    },
+    {
+      "access": [
+        "U",
+        "P",
+        "D",
+        "A"
+      ],
+      "description": "List favourite stops for the current user.",
+      "method": "GET",
+      "path": "/favourite_stop/",
+      "response": "List[FavouriteStopSerializer]",
+      "scope": "Only objects owned by request.user"
+    },
+    {
+      "access": [
+        "U",
+        "P",
+        "D",
+        "A"
+      ],
+      "description": "Add a favourite stop for the current user.",
+      "method": "POST",
+      "path": "/favourite_stop/",
+      "request_body": {
+        "stop": "stop_id"
+      },
+      "scope": "User is always request.user"
+    },
+    {
+      "access": [
+        "U",
+        "P",
+        "D",
+        "A"
+      ],
+      "description": "Remove a favourite stop.",
+      "method": "DELETE",
+      "path": "/favourite_stop/{id}/",
+      "scope": "Only if owned by request.user"
+    },
+    {
+      "access": [
+        "U",
+        "P",
+        "D",
+        "A"
+      ],
+      "description": "List favourite connections for the current user.",
+      "method": "GET",
+      "path": "/favourite_connection/",
+      "response": "List[FavouriteConnectionSerializer]",
+      "scope": "Only objects owned by request.user"
+    },
+    {
+      "access": [
+        "U",
+        "P",
+        "D",
+        "A"
+      ],
+      "description": "Add a favourite connection for the current user.",
+      "method": "POST",
+      "path": "/favourite_connection/",
+      "request_body": {
+        "end_stop": "stop_id",
+        "start_stop": "stop_id"
+      },
+      "scope": "User is always request.user"
+    },
+    {
+      "access": [
+        "U",
+        "P",
+        "D",
+        "A"
+      ],
+      "description": "Remove a favourite connection.",
+      "method": "DELETE",
+      "path": "/favourite_connection/{id}/",
+      "scope": "Only if owned by request.user"
+    }
+  ],
+  "meta": {
+    "auth": "JWT (Auth0)",
+    "authorisation_model": "request.user.permission",
+    "name": "Transport API",
+    "permissions": {
+      "A": "Admin",
+      "D": "Dispatcher",
+      "P": "Planner",
+      "U": "User"
+    }
+  }
+}
